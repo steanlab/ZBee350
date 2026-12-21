@@ -1,0 +1,239 @@
+blueprint:
+  name: ZBee350 - Smart Sensor Display (E-Paper Safe)
+  description: >
+    Displays 1 or 2 sensors on the 3.50" ZBee350 tag with clean rounding,
+    inline secondary icon, update timestamp, dynamic threshold alert color,
+    delta hysteresis for instant jumps, periodic slow-drift refresh, and optional presence gating.
+  domain: automation
+  input:
+    z2m_base_topic:
+      name: Zigbee2MQTT Base Topic
+      default: zigbee2mqtt
+      selector:
+        text:
+    device_name:
+      name: Tag Friendly Name in Zigbee2MQTT
+      selector:
+        text:
+    rotation:
+      name: Screen Rotation
+      default: "0"
+      selector:
+        select:
+          options: ["0", "90", "180", "270"]
+    title:
+      name: Header Title
+      default: Room
+      selector:
+        text:
+    icon:
+      name: Primary Icon
+      default: thermometer
+      selector:
+        select:
+          options:
+            - none
+            - thermometer
+            - humidity
+            - air
+            - energy
+            - plug
+            - sun
+            - cloud
+            - rain
+            - snow
+            - flame
+            - water_drop
+            - wifi
+            - lightbulb
+            - home
+            - fan
+            - moon
+            - battery_full
+            - battery_low
+            - alert
+    primary_sensor:
+      name: Primary Sensor (Hero Value)
+      selector:
+        entity:
+          domain: sensor
+    primary_decimals:
+      name: Primary Value Decimal Places
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+    secondary_sensor:
+      name: Secondary Sensor (Optional)
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    secondary_icon:
+      name: Secondary Line Inline Icon
+      default: humidity
+      selector:
+        select:
+          options:
+            - none
+            - humidity
+            - thermometer
+            - air
+            - energy
+            - plug
+            - battery_full
+            - battery_low
+            - sun
+            - cloud
+            - fan
+            - water_drop
+            - wifi
+    presence_sensor:
+      name: Room Presence / Motion Sensor (Optional - skip updates when empty)
+      default: ""
+      selector:
+        entity:
+          domain: binary_sensor
+    min_delta:
+      name: Instant Jump Threshold (hysteresis for immediate change)
+      default: 0.5
+      selector:
+        number:
+          min: 0
+          max: 50
+          step: 0.1
+    min_interval_minutes:
+      name: Minimum Refresh Interval (minutes)
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 240
+          unit_of_measurement: min
+    alert_threshold:
+      name: High Threshold (switches accent to red when exceeded)
+      default: 999999
+      selector:
+        number:
+          min: -1000
+          max: 999999
+          step: 0.1
+    accent:
+      name: Normal Accent Style
+      default: normal
+      selector:
+        select:
+          options:
+            - normal
+            - yellow
+            - red
+    dark_mode:
+      name: Dark Theme (Invert)
+      default: false
+      selector:
+        boolean:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  base_topic: !input z2m_base_topic
+  dev_name: !input device_name
+  rot_val: !input rotation
+  title_txt: !input title
+  icon_name: !input icon
+  primary_ent: !input primary_sensor
+  p_dec: !input primary_decimals
+  secondary_ent: !input secondary_sensor
+  sec_icon: !input secondary_icon
+  pres_ent: !input presence_sensor
+  delta_thr: !input min_delta
+  min_mins: !input min_interval_minutes
+  thr_val: !input alert_threshold
+  accent_col: !input accent
+  invert_flag: !input dark_mode
+
+triggers:
+  - trigger: state
+    entity_id: !input primary_sensor
+    id: sensor_change
+  - trigger: time_pattern
+    minutes: "/10"
+    id: poll_tick
+  - trigger: homeassistant
+    event: start
+    id: ha_start
+
+conditions:
+  - condition: template
+    value_template: "{{ states(primary_ent) not in ['unknown', 'unavailable', 'none', ''] }}"
+  - condition: template
+    value_template: >
+      {% if pres_ent %}
+        {{ is_state(pres_ent, 'on') }}
+      {% else %}
+        true
+      {% endif %}
+  - condition: template
+    value_template: >
+      {% if trigger.id == 'ha_start' %}
+        true
+      {% else %}
+        {% set time_ok = this.attributes.last_triggered is none or
+           (now() - this.attributes.last_triggered).total_seconds() >= (min_mins | int(30) * 60 - 15) %}
+        {% if trigger.id == 'poll_tick' %}
+          {{ time_ok }}
+        {% else %}
+          {% set old_v = trigger.from_state.state | float(none) if trigger.from_state is defined and trigger.from_state else none %}
+          {% set new_v = trigger.to_state.state | float(none) if trigger.to_state is defined and trigger.to_state else none %}
+          {% if old_v is not none and new_v is not none and (delta_thr | float(0)) > 0 %}
+            {{ time_ok and ((new_v - old_v) | abs >= (delta_thr | float)) }}
+          {% else %}
+            {{ time_ok }}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ base_topic }}/{{ dev_name }}/set"
+      payload: >
+        {% set p_raw = states(primary_ent) %}
+        {% set p_num = p_raw | float(none) %}
+        {% set p_unit = state_attr(primary_ent, 'unit_of_measurement') or '' %}
+        {% if p_num is not none %}
+          {% set d = p_dec | int(1) %}
+          {% set p_fmt = (p_num | round(0) | int) if d == 0 else (p_num | round(d)) %}
+          {% set l1 = (p_fmt ~ p_unit) | trim %}
+        {% else %}
+          {% set l1 = p_raw %}
+        {% endif %}
+        {% if secondary_ent and states(secondary_ent) not in ['unknown', 'unavailable', 'none', ''] %}
+          {% set s_raw = states(secondary_ent) %}
+          {% set s_num = s_raw | float(none) %}
+          {% set s_unit = state_attr(secondary_ent, 'unit_of_measurement') or '' %}
+          {% if s_num is not none %}
+            {% set s_fmt = (s_num | round(0) | int) if (s_num | abs >= 100 or s_num == (s_num | round(0))) else (s_num | round(1)) %}
+            {% set s_val = (s_fmt ~ s_unit) | trim %}
+          {% else %}
+            {% set s_val = s_raw %}
+          {% endif %}
+          {% set l3 = (('[' ~ sec_icon ~ '] ') if sec_icon != 'none' else '') ~ s_val %}
+        {% else %}
+          {% set l3 = '' %}
+        {% endif %}
+        {% set ac = 'red' if (p_num is not none and p_num >= (thr_val | float(999999))) else accent_col %}
+        {{ {
+          'layout': 'sensor',
+          'rotation': rot_val,
+          'icon': icon_name,
+          'line1': l1,
+          'line2': title_txt,
+          'line3': l3,
+          'line4': now().strftime('%H:%M'),
+          'accent': ac,
+          'invert': invert_flag
+        } | to_json }}
