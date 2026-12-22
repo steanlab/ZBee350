@@ -1,0 +1,226 @@
+blueprint:
+  name: ZBee350 - Adaptive Dashboard (1-4 Tiles)
+  description: >
+    Renders a 1 to 4 tile adaptive dashboard on the 3.50" BWRY ZBee350 tag
+    using inline [icon] tags and Label|Value formatting. Leave unused tile
+    entities blank to collapse into a 1, 2, or 3 tile layout automatically.
+  domain: automation
+  input:
+    z2m_base_topic:
+      name: Zigbee2MQTT Base Topic
+      default: zigbee2mqtt
+      selector:
+        text:
+    device_name:
+      name: Tag Friendly Name in Zigbee2MQTT
+      selector:
+        text:
+    rotation:
+      name: Screen Rotation
+      default: "0"
+      selector:
+        select:
+          options: ["0", "90", "180", "270"]
+    accent:
+      name: Accent Tile Highlight (Tile 1)
+      default: yellow
+      selector:
+        select:
+          options: ["normal", "yellow", "red"]
+    dark_mode:
+      name: Dark Theme (Invert)
+      default: false
+      selector:
+        boolean:
+    min_interval_minutes:
+      name: Minimum Refresh Interval (minutes)
+      default: 15
+      selector:
+        number:
+          min: 5
+          max: 240
+          unit_of_measurement: min
+    tile1_icon:
+      name: Tile 1 Icon
+      default: thermometer
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    tile1_label:
+      name: Tile 1 Label
+      default: "Living"
+      selector:
+        text:
+    tile1_entity:
+      name: Tile 1 Entity (Required - triggers immediate updates)
+      selector:
+        entity:
+    tile1_decimals:
+      name: Tile 1 Numeric Decimals
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+    tile2_icon:
+      name: Tile 2 Icon
+      default: humidity
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    tile2_label:
+      name: Tile 2 Label
+      default: "Humidity"
+      selector:
+        text:
+    tile2_entity:
+      name: Tile 2 Entity (Optional)
+      default: ""
+      selector:
+        entity:
+    tile2_decimals:
+      name: Tile 2 Numeric Decimals
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+    tile3_icon:
+      name: Tile 3 Icon
+      default: energy
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    tile3_label:
+      name: Tile 3 Label
+      default: "Power"
+      selector:
+        text:
+    tile3_entity:
+      name: Tile 3 Entity (Optional)
+      default: ""
+      selector:
+        entity:
+    tile3_decimals:
+      name: Tile 3 Numeric Decimals
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+    tile4_icon:
+      name: Tile 4 Icon
+      default: home
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    tile4_label:
+      name: Tile 4 Label
+      default: "Status"
+      selector:
+        text:
+    tile4_entity:
+      name: Tile 4 Entity (Optional)
+      default: ""
+      selector:
+        entity:
+    tile4_decimals:
+      name: Tile 4 Numeric Decimals
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+
+mode: single
+max_exceeded: silent
+
+variables:
+  base_topic: !input z2m_base_topic
+  dev_name: !input device_name
+  rot_val: !input rotation
+  accent_col: !input accent
+  invert_flag: !input dark_mode
+  min_mins: !input min_interval_minutes
+  t1_ic: !input tile1_icon
+  t1_lbl: !input tile1_label
+  t1_ent: !input tile1_entity
+  t1_dec: !input tile1_decimals
+  t2_ic: !input tile2_icon
+  t2_lbl: !input tile2_label
+  t2_ent: !input tile2_entity
+  t2_dec: !input tile2_decimals
+  t3_ic: !input tile3_icon
+  t3_lbl: !input tile3_label
+  t3_ent: !input tile3_entity
+  t3_dec: !input tile3_decimals
+  t4_ic: !input tile4_icon
+  t4_lbl: !input tile4_label
+  t4_ent: !input tile4_entity
+  t4_dec: !input tile4_decimals
+
+triggers:
+  - trigger: state
+    entity_id: !input tile1_entity
+    id: entity_change
+  - trigger: time_pattern
+    minutes: "/5"
+    id: poll_tick
+  - trigger: homeassistant
+    event: start
+    id: ha_start
+
+conditions:
+  - condition: template
+    value_template: >
+      {% if trigger.id == 'ha_start' %}
+        true
+      {% else %}
+        {{ this.attributes.last_triggered is none or
+           (now() - this.attributes.last_triggered).total_seconds() >= (min_mins | int(15) * 60 - 15) }}
+      {% endif %}
+
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ base_topic }}/{{ dev_name }}/set"
+      payload: >
+        {% set specs = [
+          (t1_ic, t1_lbl, t1_ent, t1_dec),
+          (t2_ic, t2_lbl, t2_ent, t2_dec),
+          (t3_ic, t3_lbl, t3_ent, t3_dec),
+          (t4_ic, t4_lbl, t4_ent, t4_dec),
+        ] %}
+        {% set ns = namespace(lines=[]) %}
+        {% for ic, lbl, ent, dec in specs %}
+          {% if ent and states(ent) not in ['unknown', 'unavailable', 'none', ''] %}
+            {% set raw = states(ent) %}
+            {% set num = raw | float(none) %}
+            {% set unit = state_attr(ent, 'unit_of_measurement') or '' %}
+            {% if num is not none %}
+              {% set d = dec | int(1) %}
+              {% set fmt = (num | round(0) | int) if d == 0 else (num | round(d)) %}
+              {% set val = (fmt ~ unit) | trim %}
+            {% else %}
+              {% set val = raw %}
+            {% endif %}
+            {% set txt = (('[' ~ ic ~ '] ') if ic != 'none' else '') ~ ((lbl ~ '|') if lbl else '') ~ val %}
+          {% else %}
+            {% set txt = '' %}
+          {% endif %}
+          {% set ns.lines = ns.lines + [txt] %}
+        {% endfor %}
+        {{ {
+          'layout': 'dashboard',
+          'rotation': rot_val,
+          'accent': accent_col,
+          'invert': invert_flag,
+          'line1': ns.lines[0],
+          'line2': ns.lines[1],
+          'line3': ns.lines[2],
+          'line4': ns.lines[3]
+        } | to_json }}
