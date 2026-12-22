@@ -11,7 +11,7 @@ This document consolidates every verified hardware, flash-layout, register, GPIO
 | Commercial Model | **Hanshow Polaris Pro 350EQ-HN** | 3.50-inch four-color (Black / White / Yellow / Red) ESL |
 | RF Module | **Hanshow HS9118** | Shielded module housing SoC, 24 MHz crystal, RF matching, and PCB antenna |
 | SoC / Core | **Telink TLSR8258 / TLSR8359** (TC32) | Live `SWS` Chip ID `02 62 55` (registers `0x7D..0x7F`) |
-| Main PCB Silkscreen | **`HSEL40_03_50M_46`** | Verified across inspected retail units |
+| Main PCB Silkscreen | **`HSEL4Q_03_50M_46`** | Verified across inspected retail units |
 | Battery Holder | **`CR2450-2P3.0V-1200mAh`** | Two CR2450 lithium primary cells in parallel (`2P`, `3.0 V` nominal, `1200 mAh`) |
 | Display FPC Marking | **`HS-E3.5LE-V4.0`** | Permanently bonded (ACF/hot-bar) to main PCB; not a ZIF socket |
 | Display Assembly Labels | `AN0350S480-232H06...3-L14`, `NS19-05083-L5`, `3PU150-V01 050754`, `25-03-10 04:52` | `0350` = 3.50", `480-232` = native resolution, `25-03-10` = panel lot date |
@@ -55,7 +55,7 @@ Observed directly in stock firmware (`0x00000..0x40000`) and verified over live 
 
 ---
 
-## 3. Complete GPIO & Peripheral Pinout (`HSEL40_03_50M_46`)
+## 3. Complete GPIO & Peripheral Pinout (`HSEL4Q_03_50M_46`)
 
 ### 3.1. E-Paper Display Bus (Verified in Stock `V20241202` + Live Hardware)
 Stock HAL supports three interface modes selected by `[0x843C10]`. Because `(rec[0x2C] >> 7) | ((rec[0x2D] & 3) << 1) = (0x84 >> 7) | ((0x04 & 3) << 1) = 1`, `350EQ-HN` runs in **Mode `1`**:
@@ -234,7 +234,7 @@ Each frame refresh executes **two passes** separated by **`PASS_GAP_MS = 4000 ms
 ## 7. Electrical & Programming Interface (RP2040-Zero Bridge v1.6)
 
 * **USB IDs:** `VID = 0xCAFE`, `PID = 0x4012` (`if00` SWS CDC, `if02` Tag UART CDC, plus USB control transfers `0xC0/0x40` with status magic `0x31505348`).
-* **Wired Connection:** `GP0` via `1 kOhm` -> `SWS`, `GP1` -> `SWS` (tag side), `GP2` -> `NRST`, `3V3` -> `VCC` (both `CR2450` cells removed), `GND` -> `GND`.
+* **Wired Connection (`TP31`, display side):** `TP31` exposes 6 pads (`GND`, `VCC`, `SWS`, `RX`, `TX`, `RST`), while the rear PCB side carries only battery contacts `TP35 (-)` and `TP36 (+)`. Wire `GP0` via `1 kOhm` -> `SWS`, `GP1` -> `SWS` (tag side), `GP2` -> `RST`, `3V3` -> `VCC` (both `CR2450` cells removed), `GND` -> `GND`, leaving `RX` and `TX` unconnected.
 * **Measured Performance (`eb6014` 1 MiB Flash):**
   * `2,000,000` baud SWS full `1 MiB` read: `~67 s` (`~15.3 KiB/s`)
   * `921,600` baud conservative `64 B` sector write (`73` sectors): `~6 min 11 s`

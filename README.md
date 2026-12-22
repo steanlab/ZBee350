@@ -42,7 +42,7 @@ Hardware warning: Flash layouts, upper-flash waveform addresses, and unlock sequ
 
 ## Quick Start & Flashing
 
-Read [`docs/FLASHING.md`](docs/FLASHING.md) before wiring. Remove **both `CR2450` cells**, power strictly at `3.3 V` from an RP2040-Zero or Pico bridge (`v1.6`), and never touch the FPC high-voltage test pads.
+Read [`docs/FLASHING.md`](docs/FLASHING.md) before wiring. `350EQ-HN` has a monolithic ABS enclosure with no rear pad access (front teardown required to reach `TP31` pads `GND`, `VCC`, `SWS`, and `RST`). Remove **both `CR2450` cells**, power strictly at `3.3 V` from an RP2040-Zero or Pico bridge (`v1.6`), and never touch the FPC high-voltage test pads.
 
 Capture and archive the mandatory dual-verified `1 MiB` factory backup (`before-1.bin`):
 
@@ -100,6 +100,8 @@ Copy [`zha/quirk_zbee350.py`](zha/quirk_zbee350.py) into your ZHA `custom_zha_qu
 | [`docs/HARDWARE.md`](docs/HARDWARE.md) | `HSEL40_03_50M_46` pinouts, `JD7966x` register sequence, `0x0F8000` external LUT structure, `1 MiB` flash protection |
 | [`docs/FLASHING.md`](docs/FLASHING.md) | RP2040 bridge wiring, dual backup verification, waveform CRC check, `< 0x78000` safety map, OTA |
 | [`tools/nebular_debug_350.py`](tools/nebular_debug_350.py) | RP2040 CLI flasher with dual backup check, `0x2C`/`0x382C` lock handling, and `< 0x78000` write guard |
+| [`tools/diag_350.py`](tools/diag_350.py) | Non-destructive SWire GPIO line-short check (`areg 0xBD`) and `mode 1` SPI probe (`0x70`, `0x71`, `0x40`) |
+| [`tools/restore_wf_350.py`](tools/restore_wf_350.py) | Donor `12 KiB` external LUT (`0x0F8000..0x0FAFFF`) transplant utility with windowed SPI firewall |
 | [`tools/make_expo_zbee350.py`](tools/make_expo_zbee350.py) | Generates 11 `480x232` / `232x480` 4-color BWRY showcase cards (`.png` + Z2M `.json`) |
 | [`tools/img_to_zbee350.py`](tools/img_to_zbee350.py) | Converts PNG/JPG images (or test card) to compressed `custom_image` Z2M JSON |
 | [`z2m/zbee350.mjs`](z2m/zbee350.mjs) | Zigbee2MQTT external converter with LZ4/XOR compression |

@@ -2,7 +2,7 @@
 
 ## Hardware Overview and Power
 
-The Hanshow Polaris Pro 350EQ-HN (`PCB HSEL40_03_50M_46`, `FPC HS-E3.5LE-V4.0`) uses a Telink TLSR8258 / TLSR8359 SoC (`chip_id 02 62 55`), `1 MiB` internal SPI flash (verified live with JEDEC `eb6014`, Status Register `0x2C`), and is powered by **`CR2450-2P3.0V-1200mAh`** (two parallel CR2450 `3.0 V` lithium coin cells).
+The Hanshow Polaris Pro 350EQ-HN (`HSEL4Q_03_50M_46`, `FPC HS-E3.5LE-V4.0`) uses a Telink TLSR8258 / TLSR8359 SoC (`chip_id 02 62 55`), `1 MiB` internal SPI flash (verified live with JEDEC `eb6014`, Status Register `0x2C`), and is powered by **`CR2450-2P3.0V-1200mAh`** (two parallel CR2450 `3.0 V` lithium coin cells).
 
 ## Python CLI vs. Browser Tools
 
@@ -22,9 +22,9 @@ When re-flashing an existing `ZBee350` installation over wire while keeping Zigb
 
 ## Mandatory Safety Rules and Wiring
 
-Disconnect or remove **both primary `3.0 V` CR2450 battery cells** before attaching any programmer leads. Primary lithium cells must never receive external `3.3 V` back-feeding. Power the tag exclusively from the RP2040 `3V3` pin and never from `5 V`. Connect only to the MCU-side debug pads (`NRST`, `SWS`, `VCC`, `GND`) and never touch the FPC-side high-voltage charge-pump test pads (`VGH`, `VGL`, `VSH1`, `VSH2`, `VSL`, `VCOM`).
+Disconnect or remove **both primary `3.0 V` CR2450 battery cells** before attaching any programmer leads. Primary lithium cells must never receive external `3.3 V` back-feeding. Power the tag exclusively from the RP2040 `3V3` pin and never from `5 V`. The `350EQ-HN` uses a monolithic ABS housing with no rear access (`TP35 -` and `TP36 +` battery pads are the only contacts on the rear side). To reach the `TP31` header (`GND`, `VCC`, `SWS`, `RX`, `TX`, `RST`) on the display-facing side of the PCB, carefully slice the polyurethane adhesive under one edge of the polycarbonate front lens with a thin utility blade, then cut the glue film around the perimeter of the inner e-ink cradle latches (2 per long side) without touching the fragile glass before lifting the cradle. Connect only to the 4 marked `TP31` pads (`GND`, `VCC`, `SWS`, `RST`, leaving `RX` and `TX` unconnected) and never touch the FPC-side high-voltage test pads (`VGH`, `VGL`, `VSH1`, `SH2`, `VSL`, `VCOM`).
 
-| RP2040-Zero Pin | Wiring | 350EQ-HN (`HSEL40_03_50M_46`) Pad (MCU Side) |
+| RP2040-Zero Pin | Wiring | 350EQ-HN (`HSEL4Q_03_50M_46`) Pad (MCU Side) |
 |---|---|---|
 | `GP0` | Through `1 kOhm` resistor | `SWS` |
 | `GP1` | Direct wire | `SWS` (tag side of resistor) |
@@ -61,7 +61,7 @@ Capture and archive a full factory backup before your first flash.
 
 **Activation tip:** TLSR8258 stock firmware enters deep sleep rapidly. If the script stalls at `Activate (3000 ms)...`, briefly tap `NRST` to `GND` (or cycle `3V3` power on the tag) right as `Activate (3000 ms)...` appears.
 
-Keep the resulting `zbee350-debug-<timestamp>/before-1.bin` in permanent storage. Unprovisioned `HS-E3.5LE-V4.0` units lack a factory internal OTP LUT and require a populated external waveform at `0x0F8000..0x0FAFFF` (otherwise `ZBee350` reports `waveform_bad`). You can check whether your tag carries a valid waveform CRC-16 offline with Python:
+Keep the resulting `zbee350-debug-<timestamp>/before-1.bin` in permanent storage. Unprovisioned `HS-E3.5LE-V4.0` units lack a factory internal OTP LUT and require a populated external waveform at `0x0F8000..0x0FAFFF` (otherwise `ZBee350` reports `waveform_bad`, which can be restored from a donor backup using `tools/restore_wf_350.py`). You can check whether your tag carries a valid waveform CRC-16 offline with Python:
 
     python3 - <<'EOF'
     import struct
