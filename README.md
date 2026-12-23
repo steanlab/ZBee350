@@ -10,7 +10,7 @@
 
 Standalone Zigbee 3.0 custom firmware for surplus **Hanshow Polaris Pro 350EQ-HN** electronic shelf labels (3.50-inch four-color Black/White/Yellow/Red panel, `480x232`, PCB `HSEL40_03_50M_46`, FPC `HS-E3.5LE-V4.0`, `CR2450-2P3.0V-1200mAh` battery pack, Telink `TLSR8258` / `TLSR8359` SoC on Hanshow `HS9118` module).
 
-Project pages: [Releases & OTA](https://github.com/steanlab/ZBee350/releases) | [Flashing Guide](docs/FLASHING.md) | [Hardware Reference](docs/HARDWARE.md)
+Project pages: [Hackaday.io](https://hackaday.io/project/207886-zbee350-zbee420-35-bwry-42-zigbee-esls) | [Releases & OTA](https://github.com/steanlab/ZBee350/releases) | [Flashing Guide](docs/FLASHING.md) | [Hardware Reference](docs/HARDWARE.md)
 
 <img src="docs/images/zbee350_demo.jpg" alt="Hanshow Polaris 3.5&quot; tag running ZBee350 Zigbee 3.0 firmware" width="100%">
 
