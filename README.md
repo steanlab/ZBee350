@@ -12,6 +12,8 @@ Standalone Zigbee 3.0 custom firmware for surplus **Hanshow Polaris Pro 350EQ-HN
 
 Project pages: [Releases & OTA](https://github.com/steanlab/ZBee350/releases) | [Flashing Guide](docs/FLASHING.md) | [Hardware Reference](docs/HARDWARE.md)
 
+<img src="docs/images/zbee350_demo.jpg" alt="Hanshow Polaris 3.5&quot; tag running ZBee350 Zigbee 3.0 firmware" width="100%">
+
 ## Why ZBee350 Exists
 
 The Polaris Pro 350EQ-HN packs a wide `480x232` four-color BWRY canvas, `1200 mAh` of parallel coin-cell capacity, an RGB LED, and NFC wakeup hardware into a compact shelf-bar form factor. Unlike smaller tags that rely solely on an internal OTP waveform table, provisioned 350EQ-HN tags store their `12 KiB` external waveform LUT, serial records, and RF crystal trim in protected upper regions of the `1 MiB` SPI flash (`0x0F8000..0x0FFFFF`).
