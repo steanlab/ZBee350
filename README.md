@@ -3,14 +3,14 @@
 [![GitHub release](https://img.shields.io/github/v/release/steanlab/ZBee350?style=flat-square)](https://github.com/steanlab/ZBee350/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Zigbee 3.0](https://img.shields.io/badge/Zigbee-3.0-red.svg?style=flat-square&logo=zigbee)](https://csa-iot.org/)
-[![Zigbee2MQTT](https://img.shields.io/badge/Zigbee2MQTT-supported-green.svg?style=flat-square)](z2m/zbee350.mjs)
+[![Zigbee2MQTT](https://img.shields.io/badge/Zigbee2MQTT-26.146.0%2B_built--in-brightgreen?style=flat-square)](https://github.com/Koenkk/zigbee-herdsman-converters/pull/14238)
 [![Home Assistant ZHA](https://img.shields.io/badge/Home%20Assistant-ZHA-41BDF5.svg?style=flat-square&logo=home-assistant)](zha/quirk_zbee350.py)
 [![Tag](https://img.shields.io/badge/Tag-Hanshow%203.50%22%20480x232%20BWRY-orange.svg?style=flat-square)](#key-capabilities)
 [![SoC](https://img.shields.io/badge/SoC-Telink%20TLSR8258%20%2F%20TLSR8359-purple.svg?style=flat-square)](docs/HARDWARE.md)
 
 Standalone Zigbee 3.0 custom firmware for surplus **Hanshow Polaris Pro 350EQ-HN** electronic shelf labels (3.50-inch four-color Black/White/Yellow/Red panel, `480x232`, PCB `HSEL40_03_50M_46`, FPC `HS-E3.5LE-V4.0`, `CR2450-2P3.0V-1200mAh` battery pack, Telink `TLSR8258` / `TLSR8359` SoC on Hanshow `HS9118` module).
 
-Project pages: [Hackaday.io](https://hackaday.io/project/207886-zbee350-zbee420-35-bwry-42-zigbee-esls) | [Releases & OTA](https://github.com/steanlab/ZBee350/releases) | [Flashing Guide](docs/FLASHING.md) | [Hardware Reference](docs/HARDWARE.md)
+> **Project pages:** [Hackaday.io](https://hackaday.io/project/207886-zbee350-zbee420-35-bwry-42-zigbee-esls) | [HA Community](https://community.home-assistant.io/t/zbee-open-source-zigbee-3-0-firmware-for-15-hanshow-e-ink-price-tags-1-54-to-4-37-native-z2m-merged-zha-blueprints/1040825) | [Reddit](https://www.reddit.com/r/homeassistant/comments/1yqxkcw/a_comment_here_convinced_me_to_finish_the_42/) | [Releases & OTA](https://github.com/steanlab/ZBee350/releases) | [Flashing Guide](docs/FLASHING.md) | [Hardware Reference](docs/HARDWARE.md)
 
 <img src="docs/images/zbee350_demo.jpg" alt="Hanshow Polaris 3.5&quot; tag running ZBee350 Zigbee 3.0 firmware" width="100%">
 
@@ -24,11 +24,11 @@ ZBee350 turns these tags into native Zigbee 3.0 Sleepy End Devices that pair dir
 
 | Repository | Size | Resolution & Colors | SoC | Supported Tag Models | Protocol Engine |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [ZBee154](https://github.com/steanlab/ZBee154) | 1.54" / 1.60" | 200x200 (BWRY / BWR) | TLSR8359 | Nebular 154Q-N / Plus / Pro, Nebular 154R-N, Stellar Pro-154R-N, Polaris 160SQ-NP | `0xFC00` v1 (5 layouts, 24 icons) |
-| [ZBee213](https://github.com/steanlab/ZBee213) | 2.13" / 2.30" | 250x122 BWR/BWRY, 212x104 B/W | TLSR8359 | Stellar Pro-213R-N, Stellar-M3N@, Stellar-MFN@, Polaris Pro 230SQ-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
-| [ZBee350](https://github.com/steanlab/ZBee350) *(this repo)* | 3.50" | 480x232 (BWRY) | TLSR8258 / TLSR8359 | Polaris Pro 350EQ-HN (`HSEL40_03_50M_46`) | `0xFC00` v2 (7 layouts, `dashboard`, 20 KiB LZ4, 32 icons) |
-| [ZBee420](https://github.com/steanlab/ZBee420) | 4.20" | 400x300 (BWR) | TLSR825x / TLSR8359 | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4, 32 icons) |
-| [ZBee437](https://github.com/steanlab/ZBee437) | 4.37" | 516x368 (BWRY) | TLSR8258 | Nebular Pro 437Q-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
+| **[ZBee154](https://github.com/steanlab/ZBee154)** | 1.54" / 1.60" | `200×200` (BWRY / BWR) | `TLSR8359` | Nebular 154Q-N / Plus / Pro, Nebular 154R-N, Stellar Pro-154R-N, Polaris 160SQ-NP | `0xFC00` v1 (5 layouts, 24 icons) |
+| **[ZBee213](https://github.com/steanlab/ZBee213)** | 2.13" / 2.30" | `250×122` BWR/BWRY, `212×104` BW | `TLSR8359` | Stellar Pro-213R-N, Stellar-M3N@ (`JD79656`/`SSD1680`/`UC`), Stellar-MN@, Stellar-MFN@, Polaris Pro 230SQ-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
+| **[ZBee350](https://github.com/steanlab/ZBee350)** *(this repo)* | 3.50" | `480×232` (BWRY) | `TLSR8258` / `TLSR8359` | Polaris Pro 350EQ-HN (`HSEL40_03_50M_46`) | `0xFC00` v2 (7 layouts, `dashboard`, 20 KiB LZ4, 32 icons) |
+| **[ZBee420](https://github.com/steanlab/ZBee420)** | 4.20" | `400×300` (BWR) | `TLSR825x` / `TLSR8359` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4, 32 icons) |
+| **[ZBee437](https://github.com/steanlab/ZBee437)** | 4.37" | `480×176` (BWRY) | `TLSR8258` | Nebular Pro 437Q-N (`HSEL4Q_04_37M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 12 KiB LZ4, 32 icons) |
 
 Hardware warning: Flash layouts, upper-flash waveform addresses, and unlock sequences differ between tag families. Always use the binary and flasher from the repository matching your exact hardware model.
 
@@ -62,7 +62,9 @@ Disconnect `SWS` and `NRST` (`PA7` is shared with the blue LED), reinstall both 
 
 ### Zigbee2MQTT (Recommended)
 
-Copy [`z2m/zbee350.mjs`](z2m/zbee350.mjs) into your Zigbee2MQTT `external_converters/` directory, then enable external converters and the OTA index in `configuration.yaml`:
+> **Native support merged ([#14238](https://github.com/Koenkk/zigbee-herdsman-converters/pull/14238)):** `ZBee350` is built into `zigbee-herdsman-converters >= 26.146.0` (live on Z2M `dev` and arriving in the next stable Z2M release). If your Z2M version already includes it, skip copying `zbee350.mjs` and `enable_external_js` (you only need the `ota:` section if you want OTA override).
+
+On older Zigbee2MQTT releases, copy [`z2m/zbee350.mjs`](z2m/zbee350.mjs) into your Zigbee2MQTT `external_converters/` directory, then enable external converters and the OTA index in `configuration.yaml`:
 
     advanced:
       enable_external_js: true
@@ -106,7 +108,7 @@ Copy [`zha/quirk_zbee350.py`](zha/quirk_zbee350.py) into your ZHA `custom_zha_qu
 | [`tools/restore_wf_350.py`](tools/restore_wf_350.py) | Donor `12 KiB` external LUT (`0x0F8000..0x0FAFFF`) transplant utility with windowed SPI firewall |
 | [`tools/make_expo_zbee350.py`](tools/make_expo_zbee350.py) | Generates 11 `480x232` / `232x480` 4-color BWRY showcase cards (`.png` + Z2M `.json`) |
 | [`tools/img_to_zbee350.py`](tools/img_to_zbee350.py) | Converts PNG/JPG images (or test card) to compressed `custom_image` Z2M JSON |
-| [`z2m/zbee350.mjs`](z2m/zbee350.mjs) | Zigbee2MQTT external converter with LZ4/XOR compression |
+| [`z2m/zbee350.mjs`](z2m/zbee350.mjs) | Zigbee2MQTT external converter for older Z2M builds (`26.146.0+` includes native built-in support) |
 | [`zha/quirk_zbee350.py`](zha/quirk_zbee350.py) | Home Assistant ZHA quirk |
 | [`ha/`](ha/) | Home Assistant blueprints (`dashboard`, `sensor`, `alert`, `nfc_tap`) |
 
