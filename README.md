@@ -27,7 +27,7 @@ ZBee350 turns these tags into native Zigbee 3.0 Sleepy End Devices that pair dir
 | **[ZBee154](https://github.com/steanlab/ZBee154)** | 1.54" / 1.60" | `200×200` (BWRY / BWR) | `TLSR8359` | Nebular 154Q-N / Plus / Pro, Nebular 154R-N, Stellar Pro-154R-N, Polaris 160SQ-NP | `0xFC00` v1 (5 layouts, 24 icons) |
 | **[ZBee213](https://github.com/steanlab/ZBee213)** | 2.13" / 2.30" | `250×122` BWR/BWRY, `212×104` BW | `TLSR8359` | Stellar Pro-213R-N, Stellar-M3N@ (`JD79656`/`SSD1680`/`UC`), Stellar-MN@, Stellar-MFN@, Polaris Pro 230SQ-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
 | **[ZBee350](https://github.com/steanlab/ZBee350)** *(this repo)* | 3.50" | `480×232` (BWRY) | `TLSR8258` / `TLSR8359` | Polaris Pro 350EQ-HN (`HSEL40_03_50M_46`) | `0xFC00` v2 (7 layouts, `dashboard`, 20 KiB LZ4, 32 icons) |
-| **[ZBee420](https://github.com/steanlab/ZBee420)** | 4.20" | `400×300` (BWR) | `TLSR825x` / `TLSR8359` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4, 32 icons) |
+| **[ZBee420](https://github.com/steanlab/ZBee420)** | 4.20" | `400×300` (BWR) | `TLSR825x` / `TLSR8359` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW, Polaris Pro 420Q-N C5LW | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4, 32 icons) |
 | **[ZBee437](https://github.com/steanlab/ZBee437)** | 4.37" | `480×176` (BWRY) | `TLSR8258` | Nebular Pro 437Q-N (`HSEL4Q_04_37M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 12 KiB LZ4, 32 icons) |
 
 Hardware warning: Flash layouts, upper-flash waveform addresses, and unlock sequences differ between tag families. Always use the binary and flasher from the repository matching your exact hardware model.
