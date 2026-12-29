@@ -211,7 +211,7 @@ function parseZBee350CustomImage(value, meta) {
             opts = JSON.parse(trimmed);
         } else {
             const raw = Buffer.from(trimmed, 'base64');
-            if (raw.length > 7 && raw[0] === 0x5A && raw[1] === 0x42) {
+            if (raw.length > 7 && raw[0] === 0x5A && raw[1] === 0x42 && (raw[2] === 1 || raw[2] === 2)) {
                 const format = raw[2];
                 if (format !== 1 && format !== 2) throw new Error(`Unsupported pre-compressed format: ${format}`);
                 const expectedCrc = raw.readUInt32LE(3);
@@ -231,11 +231,11 @@ function parseZBee350CustomImage(value, meta) {
     }
 
     if (!opts.data) throw new Error('custom_image missing data field');
-    const raw = Buffer.from(opts.data, 'base64');
+    const raw = Buffer.from(String(opts.data).trim(), 'base64');
     let payload;
     const format = opts.format ?? 2;
 
-    if (opts.compressed) {
+    if (opts.compressed || (opts.compressed === undefined && raw.length > 0 && raw.length <= IMG_MAX_BYTES)) {
         if (format !== 1 && format !== 2) throw new Error('compressed custom_image format must be 1 or 2');
         payload = raw;
     } else {
