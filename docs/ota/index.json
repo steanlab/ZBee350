@@ -1,16 +1,16 @@
 [
   {
-    "fileName": "1141-8350-60003001-ZBee350.zigbee",
-    "fileVersion": 1610625025,
-    "fileSize": 188098,
-    "url": "https://github.com/steanlab/ZBee350/releases/download/v1.0.0/1141-8350-60003001-ZBee350.zigbee",
+    "fileName": "1141-8350-61003001-ZBee350.zigbee",
+    "fileVersion": 1627402241,
+    "fileSize": 187746,
+    "url": "https://github.com/steanlab/ZBee350/releases/download/v1.1.0/1141-8350-61003001-ZBee350.zigbee",
     "imageType": 33616,
     "manufacturerCode": 4417,
     "manufacturerName": [
       "steanlab"
     ],
     "modelId": "ZBee350",
-    "sha512": "984137231a458fd02a27f457e104a02d4a1977be2588319a28f06635a7d5631449342f8cb61ca864a063c2577f8f29dbf8f9a8a82f5a9a7720538c9f5d8f2e87",
+    "sha512": "231a0fc3a58ca789eb7088c5f68250eab213d6755f43da576c6367371e3b112f598b7d4035f2a20806dfd8e92ca858cc18689e6049239bf72df36dae1126b0bb",
     "otaHeaderString": "ZigbeeTLc OTA"
   }
 ]
