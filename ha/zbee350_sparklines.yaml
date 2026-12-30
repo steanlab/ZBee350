@@ -1,0 +1,340 @@
+blueprint:
+  name: "ZBee350 — 24h Sensor Sparklines (ZBS1)"
+  description: >
+    Sends 1 to 4 sensors with current/min/max values and up to 48h sparklines
+    using compact ZBS1 payloads (~220–300 B) via recorder.get_statistics.
+    Triggers on schedule and immediately on NFC tap (toggle).
+  domain: automation
+  input:
+    z2m_base_topic:
+      name: Zigbee2MQTT Base Topic
+      default: zigbee2mqtt
+      selector:
+        text:
+    device_name:
+      name: Tag Friendly Name in Zigbee2MQTT
+      selector:
+        text:
+    rotation:
+      name: Screen Rotation
+      default: "0"
+      selector:
+        select:
+          options: ["0", "90", "180", "270"]
+    accent:
+      name: Accent Style
+      default: normal
+      selector:
+        select:
+          options: ["normal", "yellow", "red"]
+    dark_mode:
+      name: Dark Theme (Invert)
+      default: false
+      selector:
+        boolean:
+    hours:
+      name: Sparkline Window (hours)
+      default: 24
+      selector:
+        number:
+          min: 6
+          max: 48
+          step: 1
+          unit_of_measurement: h
+    refresh_interval_minutes:
+      name: Refresh Interval (minutes)
+      default: 60
+      selector:
+        number:
+          min: 15
+          max: 240
+          step: 5
+          unit_of_measurement: min
+    nfc_led_confirm:
+      name: LED Confirmation on NFC Tap
+      default: green
+      selector:
+        select:
+          options: ["off", "green", "yellow", "blue", "red"]
+    z2m_26146_compat:
+      name: Z2M 26.146/26.147 Compatibility (Leading Newline)
+      description: >
+        Prepends a newline before ZBS1, so unpatched Z2M 26.146/26.147 does not
+        misread "ZB" as a 7-byte binary header. Safe for all Z2M versions and firmwares.
+      default: true
+      selector:
+        boolean:
+    sensor1_entity:
+      name: Sensor 1 Entity (Required)
+      selector:
+        entity:
+          domain: sensor
+    sensor1_title:
+      name: Sensor 1 Title
+      default: Room
+      selector:
+        text:
+    sensor1_icon:
+      name: Sensor 1 Icon
+      default: thermometer
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    sensor1_decimals:
+      name: Sensor 1 Decimals
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+    sensor2_entity:
+      name: Sensor 2 Entity (Optional)
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    sensor2_title:
+      name: Sensor 2 Title
+      default: Humidity
+      selector:
+        text:
+    sensor2_icon:
+      name: Sensor 2 Icon
+      default: humidity
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    sensor2_decimals:
+      name: Sensor 2 Decimals
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+    sensor3_entity:
+      name: Sensor 3 Entity (Optional)
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    sensor3_title:
+      name: Sensor 3 Title
+      default: Power
+      selector:
+        text:
+    sensor3_icon:
+      name: Sensor 3 Icon
+      default: energy
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    sensor3_decimals:
+      name: Sensor 3 Decimals
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+    sensor4_entity:
+      name: Sensor 4 Entity (Optional)
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    sensor4_title:
+      name: Sensor 4 Title
+      default: CO2
+      selector:
+        text:
+    sensor4_icon:
+      name: Sensor 4 Icon
+      default: air
+      selector:
+        select:
+          options: ["none", "thermometer", "humidity", "door_open", "door_closed", "window_open", "lock", "unlock", "sun", "cloud", "rain", "snow", "trash", "washer", "water_drop", "flame", "wifi", "battery_low", "alert", "check", "cross", "bell", "lightbulb", "plug", "home", "battery_full", "motion", "garage", "fan", "air", "moon", "mail", "energy"]
+    sensor4_decimals:
+      name: Sensor 4 Decimals
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 2
+          step: 1
+
+mode: single
+max_exceeded: silent
+
+variables:
+  base_topic: !input z2m_base_topic
+  dev_name: !input device_name
+  rot_val: !input rotation
+  accent_col: !input accent
+  invert_flag: !input dark_mode
+  hours_val: !input hours
+  min_mins: !input refresh_interval_minutes
+  nfc_led: !input nfc_led_confirm
+  compat_nl: !input z2m_26146_compat
+  s1_ent: !input sensor1_entity
+  s1_ttl: !input sensor1_title
+  s1_ic: !input sensor1_icon
+  s1_dec: !input sensor1_decimals
+  s2_ent: !input sensor2_entity
+  s2_ttl: !input sensor2_title
+  s2_ic: !input sensor2_icon
+  s2_dec: !input sensor2_decimals
+  s3_ent: !input sensor3_entity
+  s3_ttl: !input sensor3_title
+  s3_ic: !input sensor3_icon
+  s3_dec: !input sensor3_decimals
+  s4_ent: !input sensor4_entity
+  s4_ttl: !input sensor4_title
+  s4_ic: !input sensor4_icon
+  s4_dec: !input sensor4_decimals
+
+triggers:
+  - trigger: time_pattern
+    minutes: "/15"
+    id: poll_tick
+  - trigger: mqtt
+    topic: "{{ base_topic }}/{{ dev_name }}/action"
+    payload: "toggle"
+    id: nfc_tap
+  - trigger: homeassistant
+    event: start
+    id: ha_start
+
+conditions:
+  - condition: template
+    value_template: >
+      {% if trigger.id in ['nfc_tap', 'ha_start'] %}
+        true
+      {% else %}
+        {{ this.attributes.last_triggered is none or
+           (now() - this.attributes.last_triggered).total_seconds() >= (min_mins | int(60) * 60 - 15) }}
+      {% endif %}
+
+actions:
+  - action: recorder.get_statistics
+    continue_on_error: true
+    data:
+      statistic_ids: >-
+        {{ [s1_ent, s2_ent, s3_ent, s4_ent] | select('string') | reject('equalto', '') | list }}
+      start_time: >-
+        {% set hrs = [1, [48, hours_val | int(24)] | min] | max %}
+        {{ (now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=hrs)).isoformat() }}
+      end_time: >-
+        {{ now().replace(minute=0, second=0, microsecond=0).isoformat() }}
+      period: hour
+      types:
+        - mean
+        - min
+        - max
+        - state
+    response_variable: rec_stats
+
+  - variables:
+      zbs1_payload: >-
+        {% set hrs = [1, [48, hours_val | int(24)] | min] | max %}
+        {% set end_dt = now().replace(minute=0, second=0, microsecond=0) %}
+        {% set t0 = as_timestamp(end_dt - timedelta(hours=hrs)) %}
+        {% set alpha = '0123456789ABCDEFGHIJKLMNOPQRSTUV' %}
+        {% set icon_map = {
+          'none': 0, 'thermometer': 1, 'humidity': 2, 'door_open': 3, 'door_closed': 4,
+          'window_open': 5, 'lock': 6, 'unlock': 7, 'sun': 8, 'cloud': 9, 'rain': 10,
+          'snow': 11, 'trash': 12, 'washer': 13, 'water_drop': 14, 'flame': 15, 'wifi': 16,
+          'battery_low': 17, 'alert': 18, 'check': 19, 'cross': 20, 'bell': 21, 'lightbulb': 22,
+          'plug': 23, 'home': 24, 'battery_full': 25, 'motion': 26, 'garage': 27, 'fan': 28,
+          'air': 29, 'moon': 30, 'mail': 31, 'energy': 32
+        } %}
+        {% set stats_dict = rec_stats.statistics if (rec_stats is defined and rec_stats is mapping and rec_stats.statistics is defined) else {} %}
+        {% set specs = [
+          (s1_ent, s1_ttl, s1_ic, s1_dec),
+          (s2_ent, s2_ttl, s2_ic, s2_dec),
+          (s3_ent, s3_ttl, s3_ic, s3_dec),
+          (s4_ent, s4_ttl, s4_ic, s4_dec),
+        ] %}
+        {% set out = namespace(lines=[]) %}
+        {% for ent, ttl, ic, dec in specs %}
+          {% if ent is string and ent != '' %}
+            {% set cur_num = states(ent) | float(none) %}
+            {% set unit = state_attr(ent, 'unit_of_measurement') or '' %}
+            {% set rows = stats_dict.get(ent, []) %}
+            {% set ns = namespace(slots=[], gmin=none, gmax=none) %}
+            {% for i in range(hrs) %}
+              {% set slot_t = t0 + i * 3600 %}
+              {% set pt = namespace(v=none) %}
+              {% for r in rows %}
+                {% if (as_timestamp(r.start) - slot_t) | abs < 600 %}
+                  {% set rv = r.mean if (r.mean is defined and r.mean is number) else (r.state if (r.state is defined and r.state is number) else none) %}
+                  {% if rv is not none %}
+                    {% set pt.v = rv | float %}
+                    {% set lo = (r.min | float) if (r.min is defined and r.min is number) else pt.v %}
+                    {% set hi = (r.max | float) if (r.max is defined and r.max is number) else pt.v %}
+                    {% set ns.gmin = lo if (ns.gmin is none or lo < ns.gmin) else ns.gmin %}
+                    {% set ns.gmax = hi if (ns.gmax is none or hi > ns.gmax) else ns.gmax %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+              {% set ns.slots = ns.slots + [pt.v] %}
+            {% endfor %}
+            {% if cur_num is not none %}
+              {% set ns.gmin = cur_num if (ns.gmin is none or cur_num < ns.gmin) else ns.gmin %}
+              {% set ns.gmax = cur_num if (ns.gmax is none or cur_num > ns.gmax) else ns.gmax %}
+              {% if (ns.slots | reject('none') | list | length) == 0 %}
+                {% set ns.slots = ns.slots[:-1] + [cur_num] %}
+              {% endif %}
+            {% endif %}
+            {% if ns.gmin is not none and ns.gmax is not none and (ns.slots | reject('none') | list | length) > 0 %}
+              {% set d = [0, [2, dec | int(1)] | min] | max %}
+              {% set fstr = '%.' ~ d ~ 'f' %}
+              {% set cur_s = ((fstr | format(cur_num)) ~ unit) if cur_num is not none else ((fstr | format(ns.gmax)) ~ unit) %}
+              {% set min_s = fstr | format(ns.gmin) %}
+              {% set max_s = fstr | format(ns.gmax) %}
+              {% set span = ns.gmax - ns.gmin %}
+              {% set sp = namespace(s='') %}
+              {% for v in ns.slots %}
+                {% if v is none %}
+                  {% set sp.s = sp.s ~ '.' %}
+                {% elif span <= 0 %}
+                  {% set sp.s = sp.s ~ 'G' %}
+                {% else %}
+                  {% set idx = ((v - ns.gmin) / span * 31) | round(0) | int %}
+                  {% set idx = [0, [31, idx] | min] | max %}
+                  {% set sp.s = sp.s ~ alpha[idx] %}
+                {% endif %}
+              {% endfor %}
+              {% set clean_ttl = (ttl | string | replace('|', ' ') | replace('\n', ' '))[:18] %}
+              {% set ic_id = icon_map.get(ic, 0) %}
+              {% set line = ic_id ~ '|' ~ clean_ttl ~ '|' ~ cur_s ~ '|' ~ min_s ~ '|' ~ max_s ~ '|' ~ sp.s %}
+              {% set out.lines = out.lines + [line] %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if out.lines | length > 0 %}
+          {% set pfx = '\n' if compat_nl else '' %}
+          {{ pfx ~ 'ZBS1,' ~ (out.lines | length) ~ ',' ~ hrs ~ '\n' ~ (out.lines | join('\n')) }}
+        {% else %}
+          {{ '' }}
+        {% endif %}
+
+  - if:
+      - condition: template
+        value_template: "{{ zbs1_payload | length >= 8 }}"
+    then:
+      - action: mqtt.publish
+        data:
+          topic: "{{ base_topic }}/{{ dev_name }}/set"
+          payload: >-
+            {% set msg = {
+              'custom_image': zbs1_payload | base64_encode,
+              'rotation': rot_val,
+              'accent': accent_col,
+              'invert': invert_flag
+            } %}
+            {% if trigger.id == 'nfc_tap' and nfc_led != 'off' %}
+              {% set msg = dict(msg, notify_led=nfc_led) %}
+            {% endif %}
+            {{ msg | to_json }}
