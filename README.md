@@ -25,17 +25,17 @@ ZBee350 turns these tags into native Zigbee 3.0 Sleepy End Devices that pair dir
 | Repository | Size | Resolution & Colors | SoC | Supported Tag Models | Protocol Engine |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **[ZBee154](https://github.com/steanlab/ZBee154)** | 1.54" / 1.60" | `200×200` (BWRY / BWR) | `TLSR8359` | Nebular 154Q-N / Plus / Pro, Nebular 154R-N, Stellar Pro-154R-N, Polaris 160SQ-NP | `0xFC00` v1 (5 layouts, 24 icons) |
-| **[ZBee213](https://github.com/steanlab/ZBee213)** | 2.13" / 2.30" | `250×122` BWR/BWRY, `212×104` BW | `TLSR8359` | Stellar Pro-213R-N, Stellar-M3N@ (`JD79656`/`SSD1680`/`UC`), Stellar-MN@, Stellar-MFN@, Polaris Pro 230SQ-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4, 32 icons) |
-| **[ZBee350](https://github.com/steanlab/ZBee350)** *(this repo)* | 3.50" | `480×232` (BWRY) | `TLSR8258` / `TLSR8359` | Polaris Pro 350EQ-HN (`HSEL40_03_50M_46`) | `0xFC00` v2 (7 layouts, `dashboard`, 20 KiB LZ4, 32 icons) |
-| **[ZBee420](https://github.com/steanlab/ZBee420)** *(this repo)* | 4.20" | `400×300` (BWR / BWRY) | `TLSR825x` / `TLSR8359` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW, Polaris Pro 420 QN (`HSEL3_04_20M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4, 32 icons) |
-| **[ZBee437](https://github.com/steanlab/ZBee437)** | 4.37" | `480×176` (BWRY) | `TLSR8258` | Nebular Pro 437Q-N (`HSEL4Q_04_37M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 12 KiB LZ4, 32 icons) |
+| **[ZBee213](https://github.com/steanlab/ZBee213)** | 2.13" / 2.30" | `250×122` BWR/BWRY, `212×104` BW | `TLSR8359` | Stellar Pro-213R-N, Stellar-M3N@ (`JD79656`/`SSD1680`/`UC`), Stellar-MN@, Stellar-MFN@, Polaris Pro 230SQ-N | `0xFC00` v2 (7 layouts, `dashboard`, LZ4 + `ZBS1`, 32 icons) |
+| **[ZBee350](https://github.com/steanlab/ZBee350)** *(this repo)* | 3.50" | `480×232` (BWRY) | `TLSR8258` / `TLSR8359` | Polaris Pro 350EQ-HN (`HSEL40_03_50M_46`) | `0xFC00` v2 (7 layouts, `dashboard`, 20 KiB LZ4 + `ZBS1`, 32 icons) |
+| **[ZBee420](https://github.com/steanlab/ZBee420)** | 4.20" | `400×300` (BWR / BWRY) | `TLSR825x` / `TLSR8359` | Stellar-XL-3N@ E31PA *(reed switch)*, Stellar Pro 420R-N D5LW, Polaris Pro 420 QN (`HSEL3_04_20M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 16 KiB LZ4 + `ZBS1`, 32 icons) |
+| **[ZBee437](https://github.com/steanlab/ZBee437)** | 4.37" | `480×176` (BWRY) | `TLSR8258` | Nebular Pro 437Q-N (`HSEL4Q_04_37M_32`) | `0xFC00` v2 (7 layouts, `dashboard`, 12 KiB LZ4 + `ZBS1`, 32 icons) |
 
 Hardware warning: Flash layouts, upper-flash waveform addresses, and unlock sequences differ between tag families. Always use the binary and flasher from the repository matching your exact hardware model.
 
 ## Key Capabilities
 
 * **480x232 Four-Color BWRY Streaming Engine:** Zero-framebuffer scanline renderer driving Black, White, Yellow, and Red via two-pass external LUT refresh (`480x232` landscape or `232x480` portrait).
-* **Custom Cluster `0xFC00` (7 Built-In Layouts):** Supports `classic`, `sensor`, `alert`, `qr` (`<= 106` bytes), `chart` (up to 44 bars), `dashboard` (adaptive 1–4 `key|value` tiles with inline `[icon]` tags), and `custom` (`20 KiB` flash slot at `0x2E000..0x32FFF` holding up to `20,224` B LZ4/XOR payload).
+* **Custom Cluster `0xFC00` (7 Built-In Layouts + `ZBS1` Sparklines):** Supports `classic`, `sensor`, `alert`, `qr` (`<= 106` bytes), `chart` (up to 44 bars), `dashboard` (adaptive 1–4 `key|value` tiles with inline `[icon]` tags), and `custom` (`20 KiB` flash slot at `0x2E000..0x32FFF` holding up to `20,224` B LZ4/XOR bitmaps or compact ~220–300 B `ZBS1` 1–4 sensor 24h sparkline scenes with auto-`custom` switching, all 4 rotations, and hash deduplication).
 * **Runtime Orientation & Multi-Size Fonts:** `0° / 90° / 180° / 270°` rotation persisted in NV, 32 native `32x32` icons (scaled `2x` in hero layouts), and packed UTF-8 fonts (`14` px regular, `19` px bold, `34` px / `44` px hero glyphs) covering Latin Extended, Polish, Lithuanian, German, French, and Cyrillic.
 * **NFC Tap (`FM11NT083V`) & RGB LED:** Volatile IRQ wakeup pulses the green LED, opens a `30 s` fast-poll window, sends Zigbee `CheckIn`, and emits a Zigbee `On/Off` `toggle` event; `notify_led` supports `red`, `green`, `blue`, and `yellow` alerts.
 * **1 MiB Flash Safety & Zigbee OTA:** Dual-verified `1024 KiB` backup (`tools/nebular_debug_350.py`), strict `< 0x78000` write ceiling protecting `0x0F8000..0x0FFFFF` factory waveform/serials/XTAL trim, `2550 mV` EPD brownout guard, and wireless Zigbee OTA (`IMAGE_TYPE = 0x8350`).
@@ -85,13 +85,14 @@ Restart Zigbee2MQTT, pair the tag, and publish updates to `zigbee2mqtt/<friendly
       "notify_led": "green"
     }
 
-### Custom 4-Color BWRY Images (`tools/`)
+### Custom 4-Color BWRY Images & `ZBS1` 24h Sparklines (`tools/`)
 
-Generate 11 showcase BWRY cards (`480x232` & `232x480`) or convert any PNG/JPG to a Zigbee2MQTT `custom_image` payload:
+Generate 11 showcase BWRY cards (`480x232` & `232x480`), convert any PNG/JPG, or send a compact ~250 B `ZBS1` 24h sparkline scene to `custom_image`:
 
     python3 tools/make_expo_zbee350.py
     python3 tools/img_to_zbee350.py --test > card.json
-    mosquitto_pub -h <BROKER> -t 'zigbee2mqtt/<TAG_NAME>/set' -f card.json
+    python3 tools/zbs1_test.py --cards 4 --hours 24 > zbs1.json
+    mosquitto_pub -h <BROKER> -t 'zigbee2mqtt/<TAG_NAME>/set' -f zbs1.json
 
 ### Home Assistant ZHA & Blueprints
 
@@ -108,9 +109,10 @@ Copy [`zha/quirk_zbee350.py`](zha/quirk_zbee350.py) into your ZHA `custom_zha_qu
 | [`tools/restore_wf_350.py`](tools/restore_wf_350.py) | Donor `12 KiB` external LUT (`0x0F8000..0x0FAFFF`) transplant utility with windowed SPI firewall |
 | [`tools/make_expo_zbee350.py`](tools/make_expo_zbee350.py) | Generates 11 `480x232` / `232x480` 4-color BWRY showcase cards (`.png` + Z2M `.json`) |
 | [`tools/img_to_zbee350.py`](tools/img_to_zbee350.py) | Converts PNG/JPG images (or test card) to compressed `custom_image` Z2M JSON |
+| [`tools/zbs1_test.py`](tools/zbs1_test.py) | Generates or publishes compact `ZBS1` 1–4 sensor 24h sparkline `custom_image` payloads |
 | [`z2m/zbee350.mjs`](z2m/zbee350.mjs) | Zigbee2MQTT external converter for older Z2M builds (`26.146.0+` includes native built-in support) |
 | [`zha/quirk_zbee350.py`](zha/quirk_zbee350.py) | Home Assistant ZHA quirk |
-| [`ha/`](ha/) | Home Assistant blueprints (`dashboard`, `sensor`, `alert`, `nfc_tap`) |
+| [`ha/`](ha/) | Home Assistant blueprints (`sparklines`, `dashboard`, `sensor`, `alert`, `nfc_tap`) |
 
 ## License & Credits
 
